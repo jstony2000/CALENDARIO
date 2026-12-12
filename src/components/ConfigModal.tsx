@@ -201,6 +201,20 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({ isOpen, onClose, curre
     }
   }, [isOpen, currentDate, initialTab]);
 
+  const centerPayslipInstantly = (node: HTMLDivElement | null) => {
+    if (!node) return;
+    const scroller = node.closest('[data-slot="dialog-content"]') as HTMLElement | null;
+    if (scroller) {
+      const nodeRect = node.getBoundingClientRect();
+      const scrollerRect = scroller.getBoundingClientRect();
+      const offsetTop = nodeRect.top - scrollerRect.top + scroller.scrollTop;
+      const targetTop = Math.max(0, offsetTop - Math.max(0, (scroller.clientHeight - node.offsetHeight) / 2));
+      scroller.scrollTop = targetTop;
+    } else {
+      node.scrollIntoView({ behavior: 'instant' as ScrollBehavior, block: 'center' });
+    }
+  };
+
   useEffect(() => {
     if (!isOpen) {
       hasAutoCenteredRef.current = false;
@@ -211,7 +225,8 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({ isOpen, onClose, curre
     payslipRef.current = node;
     if (node && isOpen && scrollToPayslip && !hasAutoCenteredRef.current) {
       hasAutoCenteredRef.current = true;
-      node.scrollIntoView({ behavior: 'instant' as ScrollBehavior, block: 'center' });
+      centerPayslipInstantly(node);
+      requestAnimationFrame(() => centerPayslipInstantly(node));
     }
   };
 
@@ -509,7 +524,10 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({ isOpen, onClose, curre
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent className={`bg-[#1e1e1e] text-white border-gray-700 w-[96vw] max-w-[96vw] sm:max-w-4xl max-h-[95vh] overflow-y-auto overflow-x-hidden px-3 sm:px-8 py-4 ${scrollToPayslip ? 'duration-0 animate-none' : ''}`}>
+      <DialogContent
+        initialFocus={scrollToPayslip ? payslipRef : undefined}
+        className={`bg-[#1e1e1e] text-white border-gray-700 w-[96vw] max-w-[96vw] sm:max-w-4xl max-h-[95vh] overflow-y-auto overflow-x-hidden px-3 sm:px-8 py-4 ${scrollToPayslip ? 'duration-0 animate-none' : ''}`}
+      >
         <DialogHeader className="flex flex-row items-center justify-between pb-3 border-b border-gray-800 pr-10">
           <DialogTitle className="flex items-center gap-2 text-lg sm:text-xl font-black flex-wrap">
             <span>⚙️ AÑO:</span>
@@ -753,7 +771,12 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({ isOpen, onClose, curre
                 GUARDAR CONFIGURACIÓN DEL MES
               </Button>
 
-              <div ref={attachPayslipRef} id="printable-payslip" className="bg-white text-black p-3 sm:p-4 rounded font-mono text-[11px] sm:text-[13px] border border-gray-300 mt-4 overflow-x-auto shadow-md scroll-my-4">
+              <div
+                ref={attachPayslipRef}
+                id="printable-payslip"
+                tabIndex={-1}
+                className="bg-white text-black p-3 sm:p-4 rounded font-mono text-[11px] sm:text-[13px] border border-gray-300 mt-4 overflow-x-auto shadow-md scroll-my-4 outline-none"
+              >
                 <div className="text-center font-bold text-[13px] sm:text-base border-b-2 border-black pb-2 mb-2 uppercase">
                   <div>RECIBO SIMULADO STELLANTIS — {MONTHS_ES[mNum]} {year}</div>
                   {config.isDemoExample && (
