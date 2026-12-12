@@ -26,13 +26,13 @@ export default defineConfig(() => {
           enabled: false
         },
         manifest: {
-          name: 'Nómina Stellantis V57 PRO',
+          name: 'Nómina Stellantis V58 PRO',
           short_name: 'Nómina',
           description: 'Herramienta de cálculo y proyección de turnos',
           theme_color: '#050505',
           background_color: '#050505',
-          display: 'standalone',
-          display_override: ['standalone', 'fullscreen'],
+          display: 'fullscreen',
+          display_override: ['fullscreen', 'standalone'],
           orientation: 'any',
           start_url: './',
           scope: './',

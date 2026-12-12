@@ -102,6 +102,7 @@ const AppContent = () => {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [lockedHint, setLockedHint] = useState(false);
   const lockedHintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const autoFullscreenDoneRef = useRef(false);
 
   const [onboardingDismissed, setOnboardingDismissed] = useState<boolean>(() => {
     try {
@@ -170,7 +171,39 @@ const AppContent = () => {
     };
   }, []);
 
+  // Abrir a pantalla completa por defecto (en PWA directo y en navegador al primer toque si el navegador exige gesto)
+  useEffect(() => {
+    const isStandaloneOrFullscreen =
+      window.matchMedia?.('(display-mode: fullscreen)')?.matches ||
+      window.matchMedia?.('(display-mode: standalone)')?.matches ||
+      Boolean((window.navigator as any).standalone);
+
+    if (isStandaloneOrFullscreen || document.fullscreenElement) {
+      autoFullscreenDoneRef.current = true;
+      return;
+    }
+
+    const requestFs = () => {
+      if (autoFullscreenDoneRef.current || document.fullscreenElement) return;
+      autoFullscreenDoneRef.current = true;
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    };
+
+    // Intento inmediato al cargar
+    document.documentElement.requestFullscreen?.().then(() => {
+      autoFullscreenDoneRef.current = true;
+    }).catch(() => {
+      // Si el navegador exige gesto del usuario, entrar al primer toque
+      window.addEventListener('pointerdown', requestFs, { once: true, capture: true });
+    });
+
+    return () => {
+      window.removeEventListener('pointerdown', requestFs, { capture: true });
+    };
+  }, []);
+
   const toggleFullscreen = () => {
+    autoFullscreenDoneRef.current = true;
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen?.().catch(() => {});
     } else {
@@ -279,13 +312,7 @@ const AppContent = () => {
 
   return (
     <div className="flex justify-center bg-[#050505] text-white overflow-hidden select-none font-sans w-screen h-dvh max-h-dvh">
-      <div
-        className={`flex flex-col bg-[#050505] h-full max-h-full overflow-hidden ${
-          isLandscapeMobile
-            ? 'w-screen max-w-none border-0'
-            : 'w-full max-w-[600px] border-x border-gray-800'
-        }`}
-      >
+      <div className="flex flex-col bg-[#050505] h-full max-h-full w-full max-w-none border-0 overflow-hidden">
         {/* Header compacto para dar máxima altura al calendario */}
         {isLandscapeMobile ? (
           <div className="flex justify-between items-center gap-1.5 px-2 py-1 bg-[#111] border-b border-gray-800 shrink-0 min-h-[38px]">

@@ -145,6 +145,7 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({ isOpen, onClose, curre
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const undoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const payslipRef = useRef<HTMLDivElement | null>(null);
+  const hasAutoCenteredRef = useRef(false);
 
   useEffect(() => {
     return () => {
@@ -201,13 +202,18 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({ isOpen, onClose, curre
   }, [isOpen, currentDate, initialTab]);
 
   useEffect(() => {
-    if (isOpen && scrollToPayslip && (initialTab === 'nomina' || !initialTab)) {
-      const timer = setTimeout(() => {
-        payslipRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }, 90);
-      return () => clearTimeout(timer);
+    if (!isOpen) {
+      hasAutoCenteredRef.current = false;
     }
-  }, [isOpen, scrollToPayslip, initialTab]);
+  }, [isOpen]);
+
+  const attachPayslipRef = (node: HTMLDivElement | null) => {
+    payslipRef.current = node;
+    if (node && isOpen && scrollToPayslip && !hasAutoCenteredRef.current) {
+      hasAutoCenteredRef.current = true;
+      node.scrollIntoView({ behavior: 'instant' as ScrollBehavior, block: 'center' });
+    }
+  };
 
   const handleYearChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const y = e.target.value;
@@ -503,7 +509,7 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({ isOpen, onClose, curre
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent className="bg-[#1e1e1e] text-white border-gray-700 w-[96vw] max-w-[96vw] sm:max-w-4xl max-h-[95vh] overflow-y-auto overflow-x-hidden px-3 sm:px-8 py-4">
+      <DialogContent className={`bg-[#1e1e1e] text-white border-gray-700 w-[96vw] max-w-[96vw] sm:max-w-4xl max-h-[95vh] overflow-y-auto overflow-x-hidden px-3 sm:px-8 py-4 ${scrollToPayslip ? 'duration-0 animate-none' : ''}`}>
         <DialogHeader className="flex flex-row items-center justify-between pb-3 border-b border-gray-800 pr-10">
           <DialogTitle className="flex items-center gap-2 text-lg sm:text-xl font-black flex-wrap">
             <span>⚙️ AÑO:</span>
@@ -593,7 +599,7 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({ isOpen, onClose, curre
           </div>
 
           {activeTab === 'nomina' && (
-            <div className="space-y-4 fade-in">
+            <div className={scrollToPayslip ? 'space-y-4' : 'space-y-4 fade-in'}>
               {unconfigured && (
                 <div className="bg-amber-950/60 border border-amber-500/70 rounded-lg p-3.5 space-y-2.5 text-xs text-amber-100">
                   <div className="flex items-start gap-2 font-bold text-amber-300 text-sm">
@@ -747,7 +753,7 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({ isOpen, onClose, curre
                 GUARDAR CONFIGURACIÓN DEL MES
               </Button>
 
-              <div ref={payslipRef} id="printable-payslip" className="bg-white text-black p-3 sm:p-4 rounded font-mono text-[11px] sm:text-[13px] border border-gray-300 mt-4 overflow-x-auto shadow-md scroll-my-4">
+              <div ref={attachPayslipRef} id="printable-payslip" className="bg-white text-black p-3 sm:p-4 rounded font-mono text-[11px] sm:text-[13px] border border-gray-300 mt-4 overflow-x-auto shadow-md scroll-my-4">
                 <div className="text-center font-bold text-[13px] sm:text-base border-b-2 border-black pb-2 mb-2 uppercase">
                   <div>RECIBO SIMULADO STELLANTIS — {MONTHS_ES[mNum]} {year}</div>
                   {config.isDemoExample && (
