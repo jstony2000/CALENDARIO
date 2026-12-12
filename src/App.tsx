@@ -92,6 +92,7 @@ const AppContent = () => {
   const [isBrushOpen, setIsBrushOpen] = useState(false);
   const [isConfigOpen, setIsConfigOpen] = useState(false);
   const [initialConfigTab, setInitialConfigTab] = useState('nomina');
+  const [focusPayslipOnOpen, setFocusPayslipOnOpen] = useState(false);
   const [isAccountOpen, setIsAccountOpen] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isExtraModalOpen, setIsExtraModalOpen] = useState(false);
@@ -253,8 +254,9 @@ const AppContent = () => {
     }
   };
 
-  const handleOpenConfigTab = (tab: string) => {
+  const handleOpenConfigTab = (tab: string, focusPayslip = false) => {
     setInitialConfigTab(tab);
+    setFocusPayslipOnOpen(focusPayslip);
     setIsConfigOpen(true);
   };
 
@@ -630,15 +632,19 @@ const AppContent = () => {
               )}
             </section>
 
-            <SummaryPanel currentDate={currentDate} onOpenPayroll={() => handleOpenConfigTab('nomina')} />
+            <SummaryPanel currentDate={currentDate} onOpenPayroll={() => handleOpenConfigTab('nomina', true)} />
           </>
         )}
 
         <ConfigModal
           isOpen={isConfigOpen}
-          onClose={() => setIsConfigOpen(false)}
+          onClose={() => {
+            setIsConfigOpen(false);
+            setFocusPayslipOnOpen(false);
+          }}
           currentDate={currentDate}
           initialTab={initialConfigTab}
+          scrollToPayslip={focusPayslipOnOpen}
         />
         <AccountModal
           isOpen={isAccountOpen}

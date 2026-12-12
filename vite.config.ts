@@ -26,7 +26,7 @@ export default defineConfig(() => {
           enabled: false
         },
         manifest: {
-          name: 'Nómina Stellantis V56 PRO',
+          name: 'Nómina Stellantis V57 PRO',
           short_name: 'Nómina',
           description: 'Herramienta de cálculo y proyección de turnos',
           theme_color: '#050505',

@@ -33,6 +33,7 @@ interface ConfigModalProps {
   onClose: () => void;
   currentDate: Date;
   initialTab?: string;
+  scrollToPayslip?: boolean;
 }
 
 const MONTHS_ES = [
@@ -92,7 +93,7 @@ const DecimalField: React.FC<DecimalFieldProps> = ({
   );
 };
 
-export const ConfigModal: React.FC<ConfigModalProps> = ({ isOpen, onClose, currentDate, initialTab = 'nomina' }) => {
+export const ConfigModal: React.FC<ConfigModalProps> = ({ isOpen, onClose, currentDate, initialTab = 'nomina', scrollToPayslip = false }) => {
   const {
     state,
     updateConfig,
@@ -143,6 +144,7 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({ isOpen, onClose, curre
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const undoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const payslipRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     return () => {
@@ -197,6 +199,15 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({ isOpen, onClose, curre
       loadConfigForYear(y, m);
     }
   }, [isOpen, currentDate, initialTab]);
+
+  useEffect(() => {
+    if (isOpen && scrollToPayslip && (initialTab === 'nomina' || !initialTab)) {
+      const timer = setTimeout(() => {
+        payslipRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 90);
+      return () => clearTimeout(timer);
+    }
+  }, [isOpen, scrollToPayslip, initialTab]);
 
   const handleYearChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const y = e.target.value;
@@ -736,7 +747,7 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({ isOpen, onClose, curre
                 GUARDAR CONFIGURACIÓN DEL MES
               </Button>
 
-              <div id="printable-payslip" className="bg-white text-black p-3 sm:p-4 rounded font-mono text-[11px] sm:text-[13px] border border-gray-300 mt-4 overflow-x-auto shadow-md">
+              <div ref={payslipRef} id="printable-payslip" className="bg-white text-black p-3 sm:p-4 rounded font-mono text-[11px] sm:text-[13px] border border-gray-300 mt-4 overflow-x-auto shadow-md scroll-my-4">
                 <div className="text-center font-bold text-[13px] sm:text-base border-b-2 border-black pb-2 mb-2 uppercase">
                   <div>RECIBO SIMULADO STELLANTIS — {MONTHS_ES[mNum]} {year}</div>
                   {config.isDemoExample && (

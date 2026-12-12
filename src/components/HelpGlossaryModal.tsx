@@ -1,7 +1,7 @@
 import React from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from './ui/dialog';
 import { Button } from './ui/button';
-import { GLOSSARY_ITEMS, PAYSLIP_CODE_HELP } from '../lib/constants';
+import { GLOSSARY_ITEMS, PAYSLIP_CODE_HELP, APP_VERSION } from '../lib/constants';
 import { HelpCircle, Lock, User, Settings, Maximize2 } from 'lucide-react';
 
 interface HelpGlossaryModalProps {
@@ -15,9 +15,12 @@ export const HelpGlossaryModal: React.FC<HelpGlossaryModalProps> = ({ isOpen, on
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
       <DialogContent className="bg-[#1e1e1e] text-white border-gray-700 w-[95vw] sm:max-w-lg max-h-[90vh] overflow-y-auto p-5">
         <DialogHeader className="pb-3 border-b border-gray-800">
-          <DialogTitle className="flex items-center gap-2 text-lg font-black text-white">
+          <DialogTitle className="flex items-center gap-2 text-lg font-black text-white flex-wrap">
             <HelpCircle size={20} className="text-[#2979ff] shrink-0" />
             <span>Guía rápida y glosario</span>
+            <span className="text-[11px] font-mono bg-[#2979ff]/20 text-[#90caf9] border border-[#2979ff]/50 px-2 py-0.5 rounded">
+              {APP_VERSION}
+            </span>
           </DialogTitle>
         </DialogHeader>
 
