@@ -360,7 +360,7 @@ const AppContent = () => {
                   onClick={handleToday}
                   title="Toca para volver al mes actual"
                   aria-label={`Mes mostrado: ${currentDate.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}. Pulsar para ir al mes actual`}
-                  className="flex-1 min-w-0 min-h-[34px] text-center m-0 px-1 text-white uppercase font-black text-xs sm:text-base tracking-tight truncate cursor-pointer hover:text-[#64b5f6] transition-colors bg-transparent border-0"
+                  className="flex-1 min-w-0 min-h-[38px] text-center m-0 px-1 text-white uppercase font-black text-lg sm:text-xl leading-none tracking-tight truncate cursor-pointer hover:text-[#64b5f6] transition-colors bg-transparent border-0"
                 >
                   {currentDate.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }).replace(' de ', ' ')}
                 </button>

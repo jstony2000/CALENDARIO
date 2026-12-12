@@ -111,7 +111,7 @@ export const Calendar: React.FC<CalendarProps> = ({ currentDate, editMode, onDay
     >
       <div className={cn(
         "grid grid-cols-7 text-center text-gray-200 font-black bg-black shrink-0",
-        isLandscapeMobile ? "py-1 text-[10px] border-b border-gray-900" : "py-1.5 text-[11px] sm:text-xs"
+        isLandscapeMobile ? "py-1 text-[11px] border-b border-gray-900" : "py-1.5 text-xs sm:text-sm"
       )}>
         <div><span className="hidden sm:inline">LUNES</span><span className="sm:hidden">LUN</span></div>
         <div><span className="hidden sm:inline">MARTES</span><span className="sm:hidden">MAR</span></div>
@@ -163,7 +163,7 @@ export const Calendar: React.FC<CalendarProps> = ({ currentDate, editMode, onDay
               {formattedExtra ? (
                 <span
                   className={cn(
-                    "absolute top-0.5 right-0.5 text-[0.55rem] sm:text-[0.6rem] font-black px-1 rounded leading-tight",
+                    "absolute top-0.5 right-0.5 text-[10px] sm:text-[11px] font-black px-1 rounded leading-tight",
                     extraHours > 0 ? "bg-[#ff9100] text-black" : "bg-[#ff5252] text-white"
                   )}
                 >
@@ -173,7 +173,7 @@ export const Calendar: React.FC<CalendarProps> = ({ currentDate, editMode, onDay
               <span
                 className={cn(
                   "font-black leading-none",
-                  isLandscapeMobile ? "text-base sm:text-lg" : "text-xl sm:text-2xl"
+                  isLandscapeMobile ? "text-lg sm:text-xl" : "text-[26px] sm:text-3xl"
                 )}
                 style={{ color: textColor }}
               >
@@ -181,8 +181,8 @@ export const Calendar: React.FC<CalendarProps> = ({ currentDate, editMode, onDay
               </span>
               <span
                 className={cn(
-                  "font-black uppercase leading-none",
-                  isLandscapeMobile ? "text-[0.52rem] mt-0.5" : "text-[0.6rem] sm:text-[0.65rem] mt-1"
+                  "font-black uppercase leading-none max-w-full px-0.5 truncate",
+                  isLandscapeMobile ? "text-[10px] mt-0.5 tracking-tighter" : "text-[11px] sm:text-xs mt-1 tracking-tighter"
                 )}
                 style={{ color: subTextColor }}
               >

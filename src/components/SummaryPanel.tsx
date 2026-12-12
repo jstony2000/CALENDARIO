@@ -43,20 +43,20 @@ export const SummaryPanel = ({ currentDate, onOpenPayroll }: SummaryPanelProps) 
     >
       <div className="flex-1 min-w-0 grid grid-cols-4 gap-1">
         <div className="flex flex-col items-center justify-center min-w-0">
-          <span className="text-[9px] text-gray-300 uppercase font-black leading-none truncate w-full">TRAB.</span>
-          <span className="text-sm sm:text-base font-black text-white leading-tight mt-0.5">{cT}</span>
+          <span className="text-[10px] text-gray-300 uppercase font-black leading-none truncate w-full">TRAB.</span>
+          <span className="text-base sm:text-lg font-black text-white leading-tight mt-0.5">{cT}</span>
         </div>
         <div className="flex flex-col items-center justify-center min-w-0">
-          <span className="text-[9px] text-[#40a9ff] uppercase font-black leading-none truncate w-full">NOCH.</span>
-          <span className="text-sm sm:text-base font-black text-white leading-tight mt-0.5">{cN}</span>
+          <span className="text-[10px] text-[#40a9ff] uppercase font-black leading-none truncate w-full">NOCH.</span>
+          <span className="text-base sm:text-lg font-black text-white leading-tight mt-0.5">{cN}</span>
         </div>
         <div className="flex flex-col items-center justify-center min-w-0">
-          <span className="text-[9px] text-[#ff5252] uppercase font-black leading-none truncate w-full">FEST.</span>
-          <span className="text-sm sm:text-base font-black text-white leading-tight mt-0.5">{cF}</span>
+          <span className="text-[10px] text-[#ff5252] uppercase font-black leading-none truncate w-full">FEST.</span>
+          <span className="text-base sm:text-lg font-black text-white leading-tight mt-0.5">{cF}</span>
         </div>
         <div className="flex flex-col items-center justify-center min-w-0">
-          <span className="text-[9px] text-gray-300 uppercase font-black leading-none truncate w-full">LIBR.</span>
-          <span className="text-sm sm:text-base font-black text-white leading-tight mt-0.5">{libres}</span>
+          <span className="text-[10px] text-gray-300 uppercase font-black leading-none truncate w-full">LIBR.</span>
+          <span className="text-base sm:text-lg font-black text-white leading-tight mt-0.5">{libres}</span>
         </div>
       </div>
 
