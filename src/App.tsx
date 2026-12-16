@@ -25,9 +25,11 @@ import {
   Minimize2,
   HelpCircle,
   Paintbrush,
+  RefreshCw,
   X,
 } from 'lucide-react';
 import { SHIFT_TYPES, STORAGE_KEYS, getYearConfig, isConfigEmpty } from './lib/constants';
+import { useAppUpdater } from './lib/appUpdater';
 
 // Colores vivos y de alto contraste para que cada turno destaque claramente en la barra desplegable
 const BRUSH_ITEMS = [
@@ -103,6 +105,10 @@ const AppContent = () => {
   const [lockedHint, setLockedHint] = useState(false);
   const lockedHintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const autoFullscreenDoneRef = useRef(false);
+
+  const updater = useAppUpdater({
+    pauseAutoReload: isConfigOpen || isExtraModalOpen || isAccountOpen,
+  });
 
   const [onboardingDismissed, setOnboardingDismissed] = useState<boolean>(() => {
     try {
@@ -497,6 +503,29 @@ const AppContent = () => {
           </header>
         )}
 
+        {/* Aviso de actualización automática */}
+        {!isLandscapeMobile && (updater.status === 'available' || updater.status === 'updating') && (
+          <div className="w-full bg-[#2979ff]/20 border-b border-[#2979ff]/60 text-[#bbdefb] text-[11px] font-bold px-2.5 py-1.5 flex items-center justify-between gap-2 shrink-0 fade-in">
+            <span className="flex items-center gap-1.5 min-w-0 truncate">
+              <RefreshCw size={13} className={`shrink-0 ${updater.status === 'updating' ? 'animate-spin' : ''}`} />
+              <span className="truncate">
+                {updater.status === 'updating'
+                  ? 'Nueva versión detectada. Actualizando aplicación...'
+                  : 'Nueva versión disponible.'}
+              </span>
+            </span>
+            {updater.status === 'available' && (
+              <button
+                type="button"
+                onClick={() => void updater.applyUpdate()}
+                className="px-2.5 py-0.5 rounded bg-[#00e676] hover:bg-[#00c853] text-black font-black text-[10px] shrink-0 cursor-pointer"
+              >
+                Actualizar ahora
+              </button>
+            )}
+          </div>
+        )}
+
         {/* Aviso de sincronización */}
         {!isLandscapeMobile && syncNotice && (
           <button
@@ -672,6 +701,7 @@ const AppContent = () => {
           currentDate={currentDate}
           initialTab={initialConfigTab}
           scrollToPayslip={focusPayslipOnOpen}
+          appUpdater={updater}
         />
         <AccountModal
           isOpen={isAccountOpen}

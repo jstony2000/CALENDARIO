@@ -26,7 +26,8 @@ import {
   PAYSLIP_CODE_HELP,
   type BackupPreviewSummary,
 } from '../lib/constants';
-import { AlertTriangle, HelpCircle, Shield, Undo2, Download, Upload, Trash2, ChevronDown, ChevronUp } from 'lucide-react';
+import { AlertTriangle, HelpCircle, Shield, Undo2, Download, Upload, Trash2, ChevronDown, ChevronUp, RefreshCw } from 'lucide-react';
+import type { AppUpdaterState } from '../lib/appUpdater';
 
 interface ConfigModalProps {
   isOpen: boolean;
@@ -34,6 +35,7 @@ interface ConfigModalProps {
   currentDate: Date;
   initialTab?: string;
   scrollToPayslip?: boolean;
+  appUpdater?: AppUpdaterState;
 }
 
 const MONTHS_ES = [
@@ -93,7 +95,7 @@ const DecimalField: React.FC<DecimalFieldProps> = ({
   );
 };
 
-export const ConfigModal: React.FC<ConfigModalProps> = ({ isOpen, onClose, currentDate, initialTab = 'nomina', scrollToPayslip = false }) => {
+export const ConfigModal: React.FC<ConfigModalProps> = ({ isOpen, onClose, currentDate, initialTab = 'nomina', scrollToPayslip = false, appUpdater }) => {
   const {
     state,
     updateConfig,
@@ -1010,6 +1012,61 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({ isOpen, onClose, curre
                   </div>
                 )}
               </div>
+
+              {appUpdater && (
+                <>
+                  <hr className="border-gray-700" />
+
+                  <div className="bg-[#181818] border border-gray-700 rounded-lg p-3.5 space-y-2.5 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-black uppercase tracking-wider text-gray-200 flex items-center gap-1.5">
+                        <RefreshCw size={14} className={`text-[#64b5f6] ${appUpdater.status === 'checking' || appUpdater.status === 'updating' ? 'animate-spin' : ''}`} />
+                        <span>Actualizaciones de la app</span>
+                      </span>
+                      <span className="text-[11px] font-mono text-gray-300">
+                        {APP_VERSION}
+                        {appUpdater.status === 'up-to-date' ? ' · Al día ✓' : ''}
+                      </span>
+                    </div>
+
+                    {appUpdater.message && (
+                      <p
+                        className={`text-xs font-semibold leading-relaxed ${
+                          appUpdater.status === 'available' || appUpdater.status === 'updating' || appUpdater.status === 'up-to-date'
+                            ? 'text-[#69f0ae]'
+                            : appUpdater.status === 'error'
+                            ? 'text-amber-300'
+                            : 'text-gray-300'
+                        }`}
+                      >
+                        {appUpdater.message}
+                      </p>
+                    )}
+
+                    {appUpdater.status === 'available' || appUpdater.status === 'updating' ? (
+                      <Button
+                        type="button"
+                        disabled={appUpdater.status === 'updating'}
+                        onClick={() => void appUpdater.applyUpdate()}
+                        className="w-full min-h-[42px] bg-[#00e676] hover:bg-[#00c853] text-black font-black text-xs flex items-center justify-center gap-2"
+                      >
+                        <RefreshCw size={14} className={appUpdater.status === 'updating' ? 'animate-spin' : ''} />
+                        <span>{appUpdater.status === 'updating' ? 'Actualizando aplicación...' : 'Actualizar ahora'}</span>
+                      </Button>
+                    ) : (
+                      <Button
+                        type="button"
+                        disabled={appUpdater.status === 'checking'}
+                        onClick={() => void appUpdater.checkForUpdate({ silent: false, autoReload: true })}
+                        className="w-full min-h-[42px] bg-[#1e293b] hover:bg-[#334155] border border-[#38bdf8]/40 text-[#38bdf8] font-bold text-xs flex items-center justify-center gap-2"
+                      >
+                        <RefreshCw size={14} className={appUpdater.status === 'checking' ? 'animate-spin' : ''} />
+                        <span>{appUpdater.status === 'checking' ? 'Comprobando...' : 'Buscar actualización'}</span>
+                      </Button>
+                    )}
+                  </div>
+                </>
+              )}
             </div>
           )}
 
@@ -1444,6 +1501,61 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({ isOpen, onClose, curre
                   </div>
                 )}
               </div>
+
+              {appUpdater && (
+                <>
+                  <hr className="border-gray-700" />
+
+                  <div className="bg-[#181818] border border-gray-700 rounded-lg p-3.5 space-y-2.5 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-black uppercase tracking-wider text-gray-200 flex items-center gap-1.5">
+                        <RefreshCw size={14} className={`text-[#64b5f6] ${appUpdater.status === 'checking' || appUpdater.status === 'updating' ? 'animate-spin' : ''}`} />
+                        <span>Actualizaciones de la app</span>
+                      </span>
+                      <span className="text-[11px] font-mono text-gray-300">
+                        {APP_VERSION}
+                        {appUpdater.status === 'up-to-date' ? ' · Al día ✓' : ''}
+                      </span>
+                    </div>
+
+                    {appUpdater.message && (
+                      <p
+                        className={`text-xs font-semibold leading-relaxed ${
+                          appUpdater.status === 'available' || appUpdater.status === 'updating' || appUpdater.status === 'up-to-date'
+                            ? 'text-[#69f0ae]'
+                            : appUpdater.status === 'error'
+                            ? 'text-amber-300'
+                            : 'text-gray-300'
+                        }`}
+                      >
+                        {appUpdater.message}
+                      </p>
+                    )}
+
+                    {appUpdater.status === 'available' || appUpdater.status === 'updating' ? (
+                      <Button
+                        type="button"
+                        disabled={appUpdater.status === 'updating'}
+                        onClick={() => void appUpdater.applyUpdate()}
+                        className="w-full min-h-[42px] bg-[#00e676] hover:bg-[#00c853] text-black font-black text-xs flex items-center justify-center gap-2"
+                      >
+                        <RefreshCw size={14} className={appUpdater.status === 'updating' ? 'animate-spin' : ''} />
+                        <span>{appUpdater.status === 'updating' ? 'Actualizando aplicación...' : 'Actualizar ahora'}</span>
+                      </Button>
+                    ) : (
+                      <Button
+                        type="button"
+                        disabled={appUpdater.status === 'checking'}
+                        onClick={() => void appUpdater.checkForUpdate({ silent: false, autoReload: true })}
+                        className="w-full min-h-[42px] bg-[#1e293b] hover:bg-[#334155] border border-[#38bdf8]/40 text-[#38bdf8] font-bold text-xs flex items-center justify-center gap-2"
+                      >
+                        <RefreshCw size={14} className={appUpdater.status === 'checking' ? 'animate-spin' : ''} />
+                        <span>{appUpdater.status === 'checking' ? 'Comprobando...' : 'Buscar actualización'}</span>
+                      </Button>
+                    )}
+                  </div>
+                </>
+              )}
             </div>
           )}
         </div>
