@@ -511,8 +511,8 @@ const AppContent = () => {
               <RefreshCw size={13} className={`shrink-0 ${updater.status === 'updating' ? 'animate-spin' : ''}`} />
               <span className="truncate">
                 {updater.status === 'updating'
-                  ? 'Nueva versión detectada. Actualizando aplicación...'
-                  : 'Nueva versión disponible.'}
+                  ? `Nueva versión${updater.remoteInfo?.versionLabel ? ` ${updater.remoteInfo.versionLabel}` : ''} detectada. Actualizando...`
+                  : `Nueva versión${updater.remoteInfo?.versionLabel ? ` ${updater.remoteInfo.versionLabel}` : ''} disponible.`}
               </span>
             </span>
             {updater.status === 'available' && (

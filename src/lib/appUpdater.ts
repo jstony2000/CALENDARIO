@@ -11,6 +11,7 @@ export type UpdateStatus =
 
 export interface RemoteVersionInfo {
   version: string;
+  versionLabel?: string;
   buildId: string;
   builtAt?: string;
 }
@@ -139,6 +140,7 @@ export function useAppUpdater(options?: UseAppUpdaterOptions): AppUpdaterState {
         const data = (await res.json()) as Partial<RemoteVersionInfo>;
         const remoteBuildId = typeof data.buildId === 'string' ? data.buildId.trim() : '';
         const remoteVersion = typeof data.version === 'string' ? data.version.trim() : '';
+        const remoteLabel = typeof data.versionLabel === 'string' ? data.versionLabel.trim() : '';
 
         setLastCheckedAt(now);
 
@@ -149,21 +151,23 @@ export function useAppUpdater(options?: UseAppUpdaterOptions): AppUpdaterState {
         if (remoteBuildId !== currentBuildId) {
           const info: RemoteVersionInfo = {
             version: remoteVersion || 'nueva',
+            versionLabel: remoteLabel || undefined,
             buildId: remoteBuildId,
             builtAt: data.builtAt,
           };
+          const displayLabel = info.versionLabel || info.version;
           pendingBuildIdRef.current = remoteBuildId;
           setRemoteInfo(info);
 
           if (autoReload && !pauseAutoReloadRef.current && !wasRecentlyReloadedForBuild(remoteBuildId)) {
             setStatus('updating');
-            setMessage('✨ Nueva versión disponible. Actualizando...');
+            setMessage(`✨ Nueva versión (${displayLabel}) disponible. Actualizando...`);
             window.setTimeout(() => {
               void triggerReload(remoteBuildId);
             }, 1200);
           } else {
             setStatus('available');
-            setMessage('✨ Nueva versión disponible lista para aplicar.');
+            setMessage(`✨ Nueva versión (${displayLabel}) disponible lista para aplicar.`);
           }
           return;
         }

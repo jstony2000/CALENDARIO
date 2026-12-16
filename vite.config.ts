@@ -9,10 +9,15 @@ const pkg = JSON.parse(readFileSync(path.resolve(__dirname, 'package.json'), 'ut
   version?: string;
 };
 
-function createVersionManifestPlugin(buildId: string, version: string): Plugin {
+function createVersionManifestPlugin(
+  buildId: string,
+  version: string,
+  versionLabel: string,
+): Plugin {
   const payload = JSON.stringify(
     {
       version,
+      versionLabel,
       buildId,
       builtAt: new Date().toISOString(),
     },
@@ -56,7 +61,10 @@ function createHtmlVersionPlugin(appVersionLabel: string): Plugin {
 export default defineConfig(() => {
   const appVersion = pkg.version ?? '58.0.0';
   const majorVersion = appVersion.split('.')[0] || '58';
-  const appVersionLabel = `V${majorVersion} PRO`;
+  const runNumber = process.env.GITHUB_RUN_NUMBER?.trim();
+  const appVersionLabel = runNumber
+    ? `V${majorVersion}.${runNumber} PRO`
+    : `V${majorVersion} PRO`;
   const buildId =
     process.env.GITHUB_RUN_ID ||
     process.env.GITHUB_SHA?.slice(0, 8) ||
@@ -84,7 +92,7 @@ export default defineConfig(() => {
     plugins: [
       react(),
       tailwindcss(),
-      createVersionManifestPlugin(buildId, appVersion),
+      createVersionManifestPlugin(buildId, appVersion, appVersionLabel),
       createHtmlVersionPlugin(appVersionLabel),
       VitePWA({
         registerType: 'autoUpdate',
