@@ -38,8 +38,9 @@ export const COLORS = {
 export const DEFAULT_CONFIG = {
   salario: 0,
   pagaExtra: 0,
-  pagaExtraVeranoMes: 5,   // Junio (0-indexed)
+  pagaExtraVeranoMes: 4,   // Mayo (abono fin junio)
   pagaExtraNavidadMes: 9,  // Octubre (abono fin noviembre)
+  cobroMesVencido: true,   // Lo trabajado en el mes M-1 se cobra a fin del mes M
   noche: 0,
   garantia: 0,
   festivo: 0,
@@ -61,8 +62,9 @@ export const DEFAULT_CONFIG = {
 export const DEMO_EXAMPLE_CONFIG = {
   salario: 1800,
   pagaExtra: 1800,
-  pagaExtraVeranoMes: 5,
+  pagaExtraVeranoMes: 4,
   pagaExtraNavidadMes: 9,
+  cobroMesVencido: true,
   noche: 2.5,
   garantia: 1.8,
   festivo: 6,
@@ -244,8 +246,9 @@ export const getYearConfig = (configMap: Record<string, any>, year: number | str
     noche: safeNum(rawConf.noche, 0),
     prorrataSS: rawConf.prorrataSS !== undefined ? safeNum(rawConf.prorrataSS, 0) : 0,
     f99: rawConf.f99 !== undefined ? safeNum(rawConf.f99, 0) : 0,
-    pagaExtraVeranoMes: rawConf.pagaExtraVeranoMes !== undefined ? safeNum(rawConf.pagaExtraVeranoMes, 5) : 5,
+    pagaExtraVeranoMes: rawConf.pagaExtraVeranoMes !== undefined ? safeNum(rawConf.pagaExtraVeranoMes, 4) : 4,
     pagaExtraNavidadMes: rawConf.pagaExtraNavidadMes !== undefined ? safeNum(rawConf.pagaExtraNavidadMes, 9) : 9,
+    cobroMesVencido: rawConf.cobroMesVencido !== undefined ? Boolean(rawConf.cobroMesVencido) : true,
     sumarExtrasABolsa: rawConf.sumarExtrasABolsa !== undefined ? Boolean(rawConf.sumarExtrasABolsa) : true,
     isDemoExample: Boolean(rawConf.isDemoExample),
   };

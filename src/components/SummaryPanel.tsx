@@ -1,7 +1,9 @@
 import React, { useMemo } from 'react';
 import { useAppContext } from '../context/AppContext';
-import { SHIFT_TYPES } from '../lib/constants';
+import { SHIFT_TYPES, getYearConfig } from '../lib/constants';
 import { ChevronRight, ReceiptText } from 'lucide-react';
+
+const SHORT_MONTHS_ES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 
 interface SummaryPanelProps {
   currentDate: Date;
@@ -12,6 +14,10 @@ export const SummaryPanel = ({ currentDate, onOpenPayroll }: SummaryPanelProps) 
   const { state } = useAppContext();
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
+  const conf = getYearConfig(state.config, year);
+  const cobroMesVencido = conf.cobroMesVencido !== false;
+  const reciboDate = cobroMesVencido ? new Date(year, month - 1, 1) : currentDate;
+  const reciboShortMonth = SHORT_MONTHS_ES[reciboDate.getMonth()];
 
   const { cT, cN, cF, libres } = useMemo(() => {
     let t = 0;
@@ -41,8 +47,12 @@ export const SummaryPanel = ({ currentDate, onOpenPayroll }: SummaryPanelProps) 
     <button
       type="button"
       onClick={onOpenPayroll}
-      title="Ver recibo simulado de nómina del mes"
-      aria-label={`Resumen del mes: ${cT} días trabajados, ${cN} noches, ${cF} festivos, ${libres} libres. Pulsar para ver el recibo de nómina del mes`}
+      title={
+        cobroMesVencido
+          ? `Ver recibo de ${reciboShortMonth} ${reciboDate.getFullYear()} (lo que se cobra a fin de mes)`
+          : 'Ver recibo simulado de nómina del mes'
+      }
+      aria-label={`Resumen del mes: ${cT} días trabajados, ${cN} noches, ${cF} festivos, ${libres} libres. Pulsar para ver el recibo de ${reciboShortMonth} ${reciboDate.getFullYear()}`}
       className="w-full bg-[#111] hover:bg-[#191919] active:bg-[#222] transition-colors cursor-pointer border-t border-gray-700 px-2 pt-1 pb-[calc(env(safe-area-inset-bottom,0px)+5px)] shrink-0 flex items-center justify-between gap-1 text-center"
     >
       <div className="flex-1 min-w-0 grid grid-cols-4 gap-1">
@@ -64,9 +74,9 @@ export const SummaryPanel = ({ currentDate, onOpenPayroll }: SummaryPanelProps) 
         </div>
       </div>
 
-      <div className="shrink-0 flex items-center gap-0.5 px-2 py-1.5 rounded-md bg-[#2979ff]/25 border border-[#2979ff] text-[10px] sm:text-xs font-black text-[#90caf9] uppercase">
+      <div className="shrink-0 flex items-center gap-1 px-2 py-1.5 rounded-md bg-[#2979ff]/25 border border-[#2979ff] text-[10px] sm:text-xs font-black text-[#90caf9] uppercase">
         <ReceiptText size={12} aria-hidden="true" />
-        <span>Recibo</span>
+        <span>{cobroMesVencido ? `Recibo ${reciboShortMonth}` : 'Recibo'}</span>
         <ChevronRight size={13} aria-hidden="true" />
       </div>
     </button>

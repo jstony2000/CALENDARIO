@@ -188,8 +188,13 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({ isOpen, onClose, curre
 
   useEffect(() => {
     if (isOpen) {
-      const y = currentDate.getFullYear().toString();
-      const m = currentDate.getMonth().toString();
+      const currentYearConf = getYearConfig(state.config, currentDate.getFullYear());
+      const useMesVencido = scrollToPayslip && currentYearConf.cobroMesVencido !== false;
+      const targetDate = useMesVencido
+        ? new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1)
+        : currentDate;
+      const y = targetDate.getFullYear().toString();
+      const m = targetDate.getMonth().toString();
       setActiveTab(initialTab || 'nomina');
       setShowApplyConfirm(false);
       setDeleteYearInput('');
@@ -201,7 +206,7 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({ isOpen, onClose, curre
       setMonth(m);
       loadConfigForYear(y, m);
     }
-  }, [isOpen, currentDate, initialTab]);
+  }, [isOpen, currentDate, initialTab, scrollToPayslip]);
 
   const centerPayslipInstantly = (node: HTMLDivElement | null) => {
     if (!node) return;
@@ -295,8 +300,9 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({ isOpen, onClose, curre
       ...config,
       salario: safeNum(config.salario, 0),
       pagaExtra: safeNum(config.pagaExtra, 0),
-      pagaExtraVeranoMes: safeNum(config.pagaExtraVeranoMes, 5),
+      pagaExtraVeranoMes: safeNum(config.pagaExtraVeranoMes, 4),
       pagaExtraNavidadMes: safeNum(config.pagaExtraNavidadMes, 9),
+      cobroMesVencido: config.cobroMesVencido !== false,
       noche: safeNum(config.noche, 0),
       garantia: safeNum(config.garantia, 0),
       festivo: safeNum(config.festivo, 0),
@@ -787,7 +793,10 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({ isOpen, onClose, curre
                     </div>
                   )}
                   <div className="text-[11px] font-normal text-gray-700 mt-1">
-                    Abono fin de {MONTHS_ES[nextMonthIdx]} {payYear} · {payroll.cN} Noches ({payroll.cF} Festivos) · {payroll.cV} Vacaciones
+                    {config.cobroMesVencido !== false
+                      ? `Cobro fin de ${MONTHS_ES[nextMonthIdx]} ${payYear} (mes vencido)`
+                      : `Abono fin de ${MONTHS_ES[nextMonthIdx]} ${payYear}`}
+                    {` · ${payroll.cN} Noches (${payroll.cF} Festivos) · ${payroll.cV} Vacaciones`}
                   </div>
                 </div>
 
@@ -1091,15 +1100,29 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({ isOpen, onClose, curre
 
                 <div className="p-2.5 border border-gray-700 bg-[#222] rounded-md">
                   <Label className="text-xs font-bold text-[#64b5f6] mb-1 block">Mes Paga Extra Verano:</Label>
-                  <Select value={String(config.pagaExtraVeranoMes ?? 5)} onValueChange={(v) => handleConfigChange('pagaExtraVeranoMes', parseInt(v, 10))}>
+                  <Select value={String(config.pagaExtraVeranoMes ?? 4)} onValueChange={(v) => handleConfigChange('pagaExtraVeranoMes', parseInt(v, 10))}>
                     <SelectTrigger className="bg-[#2a2a2a] border-gray-500 w-full min-h-[44px] text-white">
-                      <SelectValue>{MONTHS_ES[safeNum(config.pagaExtraVeranoMes, 5)]}</SelectValue>
+                      <SelectValue>{MONTHS_ES[safeNum(config.pagaExtraVeranoMes, 4)]}</SelectValue>
                     </SelectTrigger>
                     <SelectContent className="bg-[#2a2a2a] border-gray-600 text-white">
                       {MONTHS_ES.map((m, i) => <SelectItem key={i} value={i.toString()}>{m}</SelectItem>)}
                     </SelectContent>
                   </Select>
+                  <p className="text-[11px] text-gray-300 mt-1">Por defecto Mayo (abonada a finales de junio según nómina Stellantis).</p>
                 </div>
+
+                <label className="p-2.5 border border-gray-700 bg-[#222] rounded-md flex items-start gap-2.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={config.cobroMesVencido !== false}
+                    onChange={(e) => handleConfigChange('cobroMesVencido', e.target.checked)}
+                    className="mt-1 h-4 w-4 accent-[#2979ff] shrink-0"
+                  />
+                  <span className="text-xs text-gray-200 leading-relaxed">
+                    <strong className="text-[#64b5f6] block">Cobro a mes vencido (1 mes después)</strong>
+                    Al pulsar <em>Recibo</em> desde un mes del calendario, muestra directamente la nómina del mes anterior (la que se cobra a finales de este mes).
+                  </span>
+                </label>
 
                 <div className="p-2.5 border border-gray-700 bg-[#222] rounded-md">
                   <Label className="text-xs font-bold text-[#64b5f6] mb-1 block">Mes Paga Extra Navidad:</Label>
