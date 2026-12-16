@@ -44,6 +44,15 @@ function createVersionManifestPlugin(buildId: string, version: string): Plugin {
   };
 }
 
+function createHtmlVersionPlugin(appVersionLabel: string): Plugin {
+  return {
+    name: 'inject-app-version-html',
+    transformIndexHtml(html: string): string {
+      return html.replace(/V58 PRO/g, appVersionLabel);
+    },
+  };
+}
+
 export default defineConfig(() => {
   const appVersion = pkg.version ?? '58.0.0';
   const majorVersion = appVersion.split('.')[0] || '58';
@@ -76,12 +85,7 @@ export default defineConfig(() => {
       react(),
       tailwindcss(),
       createVersionManifestPlugin(buildId, appVersion),
-      {
-        name: 'inject-app-version-html',
-        transformIndexHtml(html) {
-          return html.replace(/V58 PRO/g, appVersionLabel);
-        },
-      },
+      createHtmlVersionPlugin(appVersionLabel),
       VitePWA({
         registerType: 'autoUpdate',
         workbox: {
