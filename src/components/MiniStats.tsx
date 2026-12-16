@@ -23,6 +23,7 @@ export const MiniStats = ({ currentDate, onOpenConfigTab, onOpenHelp }: MiniStat
     horasTrabajadas,
     hExtraStr,
     adecTotal,
+    unpaidExtrasToBolsa,
     bolsa,
   } = useMemo(() => {
     const yearPrefix = `${year}-`;
@@ -59,6 +60,7 @@ export const MiniStats = ({ currentDate, onOpenConfigTab, onOpenHelp }: MiniStat
       horasTrabajadas: formatDecimalES(diasT * 7.75, 1, 1),
       hExtraStr: formatDecimalES(hExtraAnual, 1, 1),
       adecTotal: safeNum(yearConf.adecTotal, 0),
+      unpaidExtrasToBolsa,
       bolsa: formatDecimalES(safeNum(yearConf.bolsa, 0) + unpaidExtrasToBolsa, 1, 1),
     };
   }, [year, state.data, state.extras, state.config]);
