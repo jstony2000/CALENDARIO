@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { SHIFT_TYPES } from '../lib/constants';
 import { ChevronRight, ReceiptText } from 'lucide-react';
@@ -13,25 +13,29 @@ export const SummaryPanel = ({ currentDate, onOpenPayroll }: SummaryPanelProps) 
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
 
-  let cT = 0, cN = 0, cF = 0;
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const { cT, cN, cF, libres } = useMemo(() => {
+    let t = 0;
+    let n = 0;
+    let f = 0;
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
 
-  for (let d = 1; d <= daysInMonth; d++) {
-    const k = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-    const est = state.data[k] || 0;
-    if (est === SHIFT_TYPES.NOCHE) {
-      cN++;
-      cT++;
-    } else if (est === SHIFT_TYPES.FESTIVO) {
-      cN++;
-      cF++;
-      cT++;
-    } else if (est === SHIFT_TYPES.DIA) {
-      cT++;
+    for (let d = 1; d <= daysInMonth; d++) {
+      const k = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const est = state.data[k] || 0;
+      if (est === SHIFT_TYPES.NOCHE) {
+        n++;
+        t++;
+      } else if (est === SHIFT_TYPES.FESTIVO) {
+        n++;
+        f++;
+        t++;
+      } else if (est === SHIFT_TYPES.DIA) {
+        t++;
+      }
     }
-  }
 
-  const libres = daysInMonth - cT;
+    return { cT: t, cN: n, cF: f, libres: daysInMonth - t };
+  }, [year, month, state.data]);
 
   return (
     <button

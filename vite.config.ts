@@ -46,6 +46,8 @@ function createVersionManifestPlugin(buildId: string, version: string): Plugin {
 
 export default defineConfig(() => {
   const appVersion = pkg.version ?? '58.0.0';
+  const majorVersion = appVersion.split('.')[0] || '58';
+  const appVersionLabel = `V${majorVersion} PRO`;
   const buildId =
     process.env.GITHUB_RUN_ID ||
     process.env.GITHUB_SHA?.slice(0, 8) ||
@@ -55,15 +57,31 @@ export default defineConfig(() => {
     base: './',
     define: {
       __APP_BUILD_ID__: JSON.stringify(buildId),
+      __APP_VERSION_LABEL__: JSON.stringify(appVersionLabel),
     },
     build: {
       outDir: 'dist',
       assetsDir: 'assets',
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            firebase: ['firebase/app', 'firebase/auth', 'firebase/firestore'],
+            motion: ['motion'],
+            ui: ['lucide-react', '@base-ui/react'],
+          },
+        },
+      },
     },
     plugins: [
       react(),
       tailwindcss(),
       createVersionManifestPlugin(buildId, appVersion),
+      {
+        name: 'inject-app-version-html',
+        transformIndexHtml(html) {
+          return html.replace(/V58 PRO/g, appVersionLabel);
+        },
+      },
       VitePWA({
         registerType: 'autoUpdate',
         workbox: {
@@ -77,7 +95,7 @@ export default defineConfig(() => {
           enabled: false
         },
         manifest: {
-          name: 'Nómina Stellantis V58 PRO',
+          name: `Nómina Stellantis ${appVersionLabel}`,
           short_name: 'Nómina',
           description: 'Herramienta de cálculo y proyección de turnos',
           theme_color: '#050505',

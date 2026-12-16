@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { SHIFT_TYPES, getYearConfig, calculateUnpaidExtrasForYear, safeNum, formatDecimalES } from '../lib/constants';
 import { Pencil, ChevronDown, ChevronUp, BarChart3 } from 'lucide-react';
@@ -14,34 +14,54 @@ export const MiniStats = ({ currentDate, onOpenConfigTab, onOpenHelp }: MiniStat
   const [isOpen, setIsOpen] = useState(false);
 
   const year = currentDate.getFullYear();
-  const yearPrefix = `${year}-`;
-  
-  let diasT = 0, cVacAnual = 0, cConvAnual = 0, cAdecAnual = 0;
-  
-  Object.entries(state.data).forEach(([k, est]) => {
-    if (k.startsWith(yearPrefix)) {
-      if (est === SHIFT_TYPES.NOCHE || est === SHIFT_TYPES.FESTIVO || est === SHIFT_TYPES.DIA) diasT++;
-      if (est === SHIFT_TYPES.VACACIONES) cVacAnual++;
-      if (est === SHIFT_TYPES.CONVENIO) cConvAnual++;
-      if (est === SHIFT_TYPES.ADECUACION) cAdecAnual++;
-    }
-  });
 
-  const conf = getYearConfig(state.config, year);
-  let hExtraAnual = safeNum(conf.extraBase, 0);
-  
-  Object.entries(state.extras).forEach(([k, val]) => {
-    if (k.startsWith(yearPrefix)) hExtraAnual += safeNum(val, 0);
-  });
+  const {
+    conf,
+    cVacAnual,
+    cConvAnual,
+    cAdecAnual,
+    horasTrabajadas,
+    hExtraStr,
+    adecTotal,
+    bolsa,
+  } = useMemo(() => {
+    const yearPrefix = `${year}-`;
+    let diasT = 0;
+    let vacAnual = 0;
+    let convAnual = 0;
+    let adecAnual = 0;
 
-  const unpaidExtrasToBolsa = conf.sumarExtrasABolsa
-    ? calculateUnpaidExtrasForYear(year, state.extras, conf)
-    : 0;
+    Object.entries(state.data).forEach(([k, est]) => {
+      if (k.startsWith(yearPrefix)) {
+        if (est === SHIFT_TYPES.NOCHE || est === SHIFT_TYPES.FESTIVO || est === SHIFT_TYPES.DIA) diasT++;
+        if (est === SHIFT_TYPES.VACACIONES) vacAnual++;
+        if (est === SHIFT_TYPES.CONVENIO) convAnual++;
+        if (est === SHIFT_TYPES.ADECUACION) adecAnual++;
+      }
+    });
 
-  const horasTrabajadas = formatDecimalES(diasT * 7.75, 1, 1);
-  const hExtraStr = formatDecimalES(hExtraAnual, 1, 1);
-  const adecTotal = safeNum(conf.adecTotal, 0);
-  const bolsa = formatDecimalES(safeNum(conf.bolsa, 0) + unpaidExtrasToBolsa, 1, 1);
+    const yearConf = getYearConfig(state.config, year);
+    let hExtraAnual = safeNum(yearConf.extraBase, 0);
+
+    Object.entries(state.extras).forEach(([k, val]) => {
+      if (k.startsWith(yearPrefix)) hExtraAnual += safeNum(val, 0);
+    });
+
+    const unpaidExtrasToBolsa = yearConf.sumarExtrasABolsa
+      ? calculateUnpaidExtrasForYear(year, state.extras, yearConf)
+      : 0;
+
+    return {
+      conf: yearConf,
+      cVacAnual: vacAnual,
+      cConvAnual: convAnual,
+      cAdecAnual: adecAnual,
+      horasTrabajadas: formatDecimalES(diasT * 7.75, 1, 1),
+      hExtraStr: formatDecimalES(hExtraAnual, 1, 1),
+      adecTotal: safeNum(yearConf.adecTotal, 0),
+      bolsa: formatDecimalES(safeNum(yearConf.bolsa, 0) + unpaidExtrasToBolsa, 1, 1),
+    };
+  }, [year, state.data, state.extras, state.config]);
 
   return (
     <div className="bg-black border-b border-gray-800 shrink-0">

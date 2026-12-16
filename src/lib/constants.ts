@@ -1,4 +1,5 @@
-export const APP_VERSION = 'V58 PRO';
+export const APP_VERSION =
+  typeof __APP_VERSION_LABEL__ !== 'undefined' ? __APP_VERSION_LABEL__ : 'V58 PRO';
 
 export const STORAGE_KEYS = {
   DATA: 'nomina_stellantis_universal_data_v3',

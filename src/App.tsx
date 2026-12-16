@@ -1,14 +1,15 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { AppProvider, useAppContext } from './context/AppContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { Calendar } from './components/Calendar';
 import { MiniStats } from './components/MiniStats';
 import { SummaryPanel } from './components/SummaryPanel';
-import { ConfigModal } from './components/ConfigModal';
-import { ExtraHoursModal } from './components/ExtraHoursModal';
-import { AccountModal } from './components/AccountModal';
-import { HelpGlossaryModal } from './components/HelpGlossaryModal';
+
+const ConfigModal = lazy(() => import('./components/ConfigModal').then((m) => ({ default: m.ConfigModal })));
+const ExtraHoursModal = lazy(() => import('./components/ExtraHoursModal').then((m) => ({ default: m.ExtraHoursModal })));
+const AccountModal = lazy(() => import('./components/AccountModal').then((m) => ({ default: m.AccountModal })));
+const HelpGlossaryModal = lazy(() => import('./components/HelpGlossaryModal').then((m) => ({ default: m.HelpGlossaryModal })));
 import {
   Lock,
   Unlock,
@@ -692,27 +693,42 @@ const AppContent = () => {
           </>
         )}
 
-        <ConfigModal
-          isOpen={isConfigOpen}
-          onClose={() => {
-            setIsConfigOpen(false);
-            setFocusPayslipOnOpen(false);
-          }}
-          currentDate={currentDate}
-          initialTab={initialConfigTab}
-          scrollToPayslip={focusPayslipOnOpen}
-          appUpdater={updater}
-        />
-        <AccountModal
-          isOpen={isAccountOpen}
-          onClose={() => setIsAccountOpen(false)}
-        />
-        <HelpGlossaryModal
-          isOpen={isHelpOpen}
-          onClose={() => setIsHelpOpen(false)}
-          onOpenConfigTab={handleOpenConfigTab}
-        />
-        <ExtraHoursModal isOpen={isExtraModalOpen} onClose={() => setIsExtraModalOpen(false)} dateStr={selectedDateStr} displayDate={selectedDisplayDate} />
+        <Suspense fallback={null}>
+          {isConfigOpen && (
+            <ConfigModal
+              isOpen={isConfigOpen}
+              onClose={() => {
+                setIsConfigOpen(false);
+                setFocusPayslipOnOpen(false);
+              }}
+              currentDate={currentDate}
+              initialTab={initialConfigTab}
+              scrollToPayslip={focusPayslipOnOpen}
+              appUpdater={updater}
+            />
+          )}
+          {isAccountOpen && (
+            <AccountModal
+              isOpen={isAccountOpen}
+              onClose={() => setIsAccountOpen(false)}
+            />
+          )}
+          {isHelpOpen && (
+            <HelpGlossaryModal
+              isOpen={isHelpOpen}
+              onClose={() => setIsHelpOpen(false)}
+              onOpenConfigTab={handleOpenConfigTab}
+            />
+          )}
+          {isExtraModalOpen && (
+            <ExtraHoursModal
+              isOpen={isExtraModalOpen}
+              onClose={() => setIsExtraModalOpen(false)}
+              dateStr={selectedDateStr}
+              displayDate={selectedDisplayDate}
+            />
+          )}
+        </Suspense>
       </div>
     </div>
   );
