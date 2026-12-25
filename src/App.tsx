@@ -178,7 +178,7 @@ const AppContent = () => {
     };
   }, []);
 
-  // Abrir a pantalla completa por defecto (en PWA directo y en navegador al primer toque si el navegador exige gesto)
+  // En PWA instalada ya arranca en pantalla completa/standalone; en navegador normal se activa bajo demanda con el botón Pant.
   useEffect(() => {
     const isStandaloneOrFullscreen =
       window.matchMedia?.('(display-mode: fullscreen)')?.matches ||
@@ -187,26 +187,7 @@ const AppContent = () => {
 
     if (isStandaloneOrFullscreen || document.fullscreenElement) {
       autoFullscreenDoneRef.current = true;
-      return;
     }
-
-    const requestFs = () => {
-      if (autoFullscreenDoneRef.current || document.fullscreenElement) return;
-      autoFullscreenDoneRef.current = true;
-      document.documentElement.requestFullscreen?.().catch(() => {});
-    };
-
-    // Intento inmediato al cargar
-    document.documentElement.requestFullscreen?.().then(() => {
-      autoFullscreenDoneRef.current = true;
-    }).catch(() => {
-      // Si el navegador exige gesto del usuario, entrar al primer toque
-      window.addEventListener('pointerdown', requestFs, { once: true, capture: true });
-    });
-
-    return () => {
-      window.removeEventListener('pointerdown', requestFs, { capture: true });
-    };
   }, []);
 
   const toggleFullscreen = () => {

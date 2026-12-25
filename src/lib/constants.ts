@@ -336,7 +336,7 @@ export const calculatePayrollForMonth = (
     impOtros = R2(defaultOtros);
   }
 
-  const mesExtraVerano = rawConfig?.pagaExtraVeranoMes !== undefined ? safeNum(rawConfig.pagaExtraVeranoMes, 5) : 5;
+  const mesExtraVerano = rawConfig?.pagaExtraVeranoMes !== undefined ? safeNum(rawConfig.pagaExtraVeranoMes, 4) : 4;
   const mesExtraNavidad = rawConfig?.pagaExtraNavidadMes !== undefined ? safeNum(rawConfig.pagaExtraNavidadMes, 9) : 9;
   const impPagaExtra = (month === mesExtraVerano || month === mesExtraNavidad) ? R2(safeNum(rawConfig?.pagaExtra, 0)) : 0;
 

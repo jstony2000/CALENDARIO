@@ -795,7 +795,7 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({ isOpen, onClose, curre
                   <div className="text-[11px] font-normal text-gray-700 mt-1">
                     {config.cobroMesVencido !== false
                       ? `Cobro fin de ${MONTHS_ES[nextMonthIdx]} ${payYear} (mes vencido)`
-                      : `Abono fin de ${MONTHS_ES[nextMonthIdx]} ${payYear}`}
+                      : `Abono fin de ${MONTHS_ES[mNum]} ${year}`}
                     {` · ${payroll.cN} Noches (${payroll.cF} Festivos) · ${payroll.cV} Vacaciones`}
                   </div>
                 </div>
