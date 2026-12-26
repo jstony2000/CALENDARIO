@@ -2,7 +2,7 @@ import React from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from './ui/dialog';
 import { Button } from './ui/button';
 import { GLOSSARY_ITEMS, PAYSLIP_CODE_HELP, APP_VERSION } from '../lib/constants';
-import { HelpCircle, Lock, User, Settings, Maximize2 } from 'lucide-react';
+import { HelpCircle, Lock, User, Settings } from 'lucide-react';
 
 interface HelpGlossaryModalProps {
   isOpen: boolean;
@@ -69,10 +69,6 @@ export const HelpGlossaryModal: React.FC<HelpGlossaryModalProps> = ({ isOpen, on
               <li className="flex items-start gap-2">
                 <User size={14} className="text-[#00e676] shrink-0 mt-0.5" />
                 <span><strong className="text-white">Sync / Cuenta:</strong> inicia o cierra sesión con Google para sincronizar tus datos de forma opcional y privada.</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <Maximize2 size={14} className="text-[#2979ff] shrink-0 mt-0.5" />
-                <span><strong className="text-white">Pantalla completa:</strong> amplía la vista del calendario.</span>
               </li>
               <li className="flex items-start gap-2">
                 <Settings size={14} className="text-gray-200 shrink-0 mt-0.5" />

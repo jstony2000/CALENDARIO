@@ -22,8 +22,6 @@ import {
   User as UserIcon,
   Cloud,
   CloudOff,
-  Maximize2,
-  Minimize2,
   HelpCircle,
   Paintbrush,
   RefreshCw,
@@ -102,10 +100,8 @@ const AppContent = () => {
   const [selectedDateStr, setSelectedDateStr] = useState('');
   const [selectedDisplayDate, setSelectedDisplayDate] = useState('');
   const [isLandscapeMobile, setIsLandscapeMobile] = useState(false);
-  const [isFullscreen, setIsFullscreen] = useState(false);
   const [lockedHint, setLockedHint] = useState(false);
   const lockedHintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const autoFullscreenDoneRef = useRef(false);
 
   const updater = useAppUpdater({
     pauseAutoReload: isConfigOpen || isExtraModalOpen || isAccountOpen,
@@ -164,40 +160,16 @@ const AppContent = () => {
       const h = window.innerHeight;
       const landscape = w > h && h <= 580;
       setIsLandscapeMobile(landscape);
-      setIsFullscreen(Boolean(document.fullscreenElement));
     };
 
     checkViewport();
     window.addEventListener('resize', checkViewport);
     window.addEventListener('orientationchange', checkViewport);
-    document.addEventListener('fullscreenchange', checkViewport);
     return () => {
       window.removeEventListener('resize', checkViewport);
       window.removeEventListener('orientationchange', checkViewport);
-      document.removeEventListener('fullscreenchange', checkViewport);
     };
   }, []);
-
-  // En PWA instalada ya arranca en pantalla completa/standalone; en navegador normal se activa bajo demanda con el botón Pant.
-  useEffect(() => {
-    const isStandaloneOrFullscreen =
-      window.matchMedia?.('(display-mode: fullscreen)')?.matches ||
-      window.matchMedia?.('(display-mode: standalone)')?.matches ||
-      Boolean((window.navigator as any).standalone);
-
-    if (isStandaloneOrFullscreen || document.fullscreenElement) {
-      autoFullscreenDoneRef.current = true;
-    }
-  }, []);
-
-  const toggleFullscreen = () => {
-    autoFullscreenDoneRef.current = true;
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen?.().catch(() => {});
-    } else {
-      document.exitFullscreen?.().catch(() => {});
-    }
-  };
 
   const [touchStart, setTouchStart] = useState<{ x: number; y: number } | null>(null);
   const [touchEnd, setTouchEnd] = useState<{ x: number; y: number } | null>(null);
@@ -405,7 +377,7 @@ const AppContent = () => {
             </div>
 
             {/* Fila 2 compacta: Acciones con etiqueta visible */}
-            <div className="grid grid-cols-4 gap-1 px-1.5 pb-1">
+            <div className="grid grid-cols-3 gap-1 px-1.5 pb-1">
               <button
                 type="button"
                 onClick={toggleLock}
@@ -458,17 +430,6 @@ const AppContent = () => {
                   <Cloud size={13} className="shrink-0" />
                 )}
                 <span className="truncate">{user ? 'Cuenta' : 'Sync'}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={toggleFullscreen}
-                title={isFullscreen ? 'Salir de pantalla completa' : 'Pantalla completa'}
-                aria-label={isFullscreen ? 'Salir de pantalla completa' : 'Activar pantalla completa'}
-                className="min-h-[32px] px-1 flex items-center justify-center gap-1 bg-[#232323] border border-gray-600 rounded hover:bg-gray-700 text-gray-100 text-[11px] font-bold cursor-pointer"
-              >
-                {isFullscreen ? <Minimize2 size={13} className="shrink-0 text-[#64b5f6]" /> : <Maximize2 size={13} className="shrink-0 text-[#64b5f6]" />}
-                <span className="truncate">{isFullscreen ? 'Salir' : 'Pant.'}</span>
               </button>
 
               <button
